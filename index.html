@@ -102,17 +102,21 @@
           </div>
           <form id="routeForm" class="space-y-3">
             <div>
-              <label for="rLabel" class="block text-xs font-semibold text-slate-700 mb-1">Etiket</label>
-              <input id="rLabel" type="text" placeholder="Örn: İspanya (Barselona)" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label for="rLabel" class="block text-xs font-semibold text-slate-700 mb-1">Ülke veya Şehir Yaz</label>
+              <input id="rLabel" type="text" list="countrySuggestions" placeholder="Örn: İtalya, Almanya, Japonya, Paris..." required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <datalist id="countrySuggestions"></datalist>
+              <div id="airportAutoChips" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="rOrigin" class="block text-xs font-semibold text-slate-700 mb-1">Kalkış (IATA)</label>
-                <input id="rOrigin" type="text" maxlength="3" placeholder="SAW" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <label for="rOrigin" class="block text-xs font-semibold text-slate-700 mb-1">Kalkış (Şehir / Kod)</label>
+                <input id="rOrigin" type="text" list="originSuggestions" value="SAW" placeholder="SAW / İstanbul" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <datalist id="originSuggestions"></datalist>
               </div>
               <div>
-                <label for="rDest" class="block text-xs font-semibold text-slate-700 mb-1">Varış (IATA)</label>
-                <input id="rDest" type="text" maxlength="3" placeholder="BCN" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <label for="rDest" class="block text-xs font-semibold text-slate-700 mb-1">Varış (Otomatik IATA)</label>
+                <input id="rDest" type="text" list="destSuggestions" maxlength="25" placeholder="Otomatik dolar" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <datalist id="destSuggestions"></datalist>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -189,6 +193,157 @@
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
 
   <script>
+    const ORIGIN_DB = [
+      { code: 'IST', city: 'İstanbul Havalimanı', keys: 'istanbul avrupa ist' },
+      { code: 'SAW', city: 'Sabiha Gökçen', keys: 'istanbul anadolu sabiha gokcen saw' },
+      { code: 'ESB', city: 'Ankara Esenboğa', keys: 'ankara esenboga esb' },
+      { code: 'ADB', city: 'İzmir Adnan Menderes', keys: 'izmir adnan menderes adb' },
+      { code: 'AYT', city: 'Antalya Havalimanı', keys: 'antalya ayt' },
+      { code: 'NOP', city: 'Sinop Havalimanı', keys: 'sinop nop' },
+      { code: 'TZX', city: 'Trabzon Havalimanı', keys: 'trabzon tzx' },
+      { code: 'COV', city: 'Çukurova (Adana/Mersin)', keys: 'adana mersin cukurova cov' }
+    ];
+
+    const DEST_DB = [
+      { country: 'İtalya', city: 'Roma', code: 'FCO', name: 'Roma Fiumicino' },
+      { country: 'İtalya', city: 'Milano', code: 'MXP', name: 'Milano Malpensa' },
+      { country: 'İtalya', city: 'Bergamo', code: 'BGY', name: 'Milano Bergamo' },
+      { country: 'İtalya', city: 'Venedik', code: 'VCE', name: 'Venedik Marco Polo' },
+      { country: 'Almanya', city: 'Düsseldorf', code: 'DUS', name: 'Düsseldorf' },
+      { country: 'Almanya', city: 'Berlin', code: 'BER', name: 'Berlin Brandenburg' },
+      { country: 'Almanya', city: 'Frankfurt', code: 'FRA', name: 'Frankfurt' },
+      { country: 'Almanya', city: 'Münih', code: 'MUC', name: 'Münih' },
+      { country: 'Almanya', city: 'Köln', code: 'CGN', name: 'Köln Bonn' },
+      { country: 'Almanya', city: 'Stuttgart', code: 'STR', name: 'Stuttgart' },
+      { country: 'Almanya', city: 'Hamburg', code: 'HAM', name: 'Hamburg' },
+      { country: 'İspanya', city: 'Barselona', code: 'BCN', name: 'Barselona El Prat' },
+      { country: 'İspanya', city: 'Madrid', code: 'MAD', name: 'Madrid Barajas' },
+      { country: 'Fransa', city: 'Paris', code: 'CDG', name: 'Paris Charles de Gaulle' },
+      { country: 'Fransa', city: 'Paris Orly', code: 'ORY', name: 'Paris Orly' },
+      { country: 'Fransa', city: 'Lyon', code: 'LYS', name: 'Lyon Saint-Exupéry' },
+      { country: 'Hollanda', city: 'Amsterdam', code: 'AMS', name: 'Amsterdam Schiphol' },
+      { country: 'İngiltere', city: 'Londra', code: 'STN', name: 'Londra Stansted' },
+      { country: 'İngiltere', city: 'Londra Heathrow', code: 'LHR', name: 'Londra Heathrow' },
+      { country: 'İngiltere', city: 'Londra Luton', code: 'LTN', name: 'Londra Luton' },
+      { country: 'Avusturya', city: 'Viyana', code: 'VIE', name: 'Viyana Schwechat' },
+      { country: 'Çekya', city: 'Prag', code: 'PRG', name: 'Prag Václav Havel' },
+      { country: 'Macaristan', city: 'Budapeşte', code: 'BUD', name: 'Budapeşte Ferenc Liszt' },
+      { country: 'Yunanistan', city: 'Atina', code: 'ATH', name: 'Atina' },
+      { country: 'Yunanistan', city: 'Selanik', code: 'SKG', name: 'Selanik' },
+      { country: 'KKTC', city: 'Lefkoşa', code: 'ECN', name: 'Lefkoşa Ercan' },
+      { country: 'Kıbrıs', city: 'Lefkoşa', code: 'ECN', name: 'Lefkoşa Ercan' },
+      { country: 'Belçika', city: 'Brüksel', code: 'BRU', name: 'Brüksel' },
+      { country: 'İsviçre', city: 'Zürih', code: 'ZRH', name: 'Zürih' },
+      { country: 'İsviçre', city: 'Cenevre', code: 'GVA', name: 'Cenevre' },
+      { country: 'Portekiz', city: 'Lizbon', code: 'LIS', name: 'Lizbon' },
+      { country: 'Polonya', city: 'Varşova', code: 'WAW', name: 'Varşova' },
+      { country: 'Polonya', city: 'Krakow', code: 'KRK', name: 'Krakow' },
+      { country: 'Sırbistan', city: 'Belgrad', code: 'BEG', name: 'Belgrad Nikola Tesla' },
+      { country: 'Bosna Hersek', city: 'Saraybosna', code: 'SJJ', name: 'Saraybosna' },
+      { country: 'Arnavutluk', city: 'Tiran', code: 'TIA', name: 'Tiran' },
+      { country: 'Romanya', city: 'Bükreş', code: 'OTP', name: 'Bükreş Otopeni' },
+      { country: 'Gürcistan', city: 'Tiflis', code: 'TBS', name: 'Tiflis' },
+      { country: 'Azerbaycan', city: 'Bakü', code: 'GYD', name: 'Bakü Haydar Aliyev' },
+      { country: 'BAE', city: 'Dubai', code: 'DXB', name: 'Dubai Uluslararası' },
+      { country: 'BAE', city: 'Abu Dabi', code: 'AUH', name: 'Abu Dabi' },
+      { country: 'Mısır', city: 'Kahire', code: 'CAI', name: 'Kahire' },
+      { country: 'Mısır', city: 'Şarm El-Şeyh', code: 'SSH', name: 'Şarm El-Şeyh' },
+      { country: 'Japonya', city: 'Tokyo', code: 'HND', name: 'Tokyo Haneda' },
+      { country: 'Japonya', city: 'Tokyo Narita', code: 'NRT', name: 'Tokyo Narita' },
+      { country: 'Japonya', city: 'Osaka', code: 'KIX', name: 'Osaka Kansai' },
+      { country: 'Güney Kore', city: 'Seul', code: 'ICN', name: 'Seul Incheon' },
+      { country: 'Tayland', city: 'Bangkok', code: 'BKK', name: 'Bangkok Suvarnabhumi' },
+      { country: 'ABD', city: 'New York', code: 'JFK', name: 'New York JFK' },
+      { country: 'ABD', city: 'Miami', code: 'MIA', name: 'Miami' },
+      { country: 'ABD', city: 'Los Angeles', code: 'LAX', name: 'Los Angeles' }
+    ];
+
+    function normTr(s) {
+      return (s || '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ı/g, 'i').replace(/İ/g, 'i')
+        .replace(/ş/g, 's').replace(/ç/g, 'c')
+        .replace(/ğ/g, 'g').replace(/ö/g, 'o')
+        .replace(/ü/g, 'u')
+        .trim();
+    }
+
+    function findDestMatches(query) {
+      const q = normTr(query);
+      if (q.length < 2) return [];
+      return DEST_DB.filter(d =>
+        normTr(d.country).includes(q) ||
+        normTr(d.city).includes(q) ||
+        normTr(d.name).includes(q) ||
+        normTr(d.code) === q
+      );
+    }
+
+    function resolveIataCode(raw, db, fallbackField) {
+      const trimmed = (raw || '').trim();
+      const upper = trimmed.toUpperCase();
+      if (/^[A-Z]{3}$/.test(upper)) return upper;
+      const codeMatch = trimmed.match(/\b([A-Z]{3})\b/);
+      if (codeMatch) return codeMatch[1];
+      const q = normTr(trimmed);
+      const hit = db.find(x =>
+        normTr(x.keys || x.country || '').includes(q) ||
+        normTr(x.city || '').includes(q) ||
+        normTr(x.name || '').includes(q)
+      );
+      return hit ? hit.code : (fallbackField || upper.slice(0, 3));
+    }
+
+    function initAirportLookup() {
+      const countryList = document.getElementById('countrySuggestions');
+      const uniqueCountries = [...new Set(DEST_DB.map(d => d.country))];
+      countryList.innerHTML = uniqueCountries.map(c => `<option value="${c}"></option>`).join('');
+
+      const originList = document.getElementById('originSuggestions');
+      originList.innerHTML = ORIGIN_DB.map(o => `<option value="${o.code}">${o.city}</option>`).join('');
+
+      const destList = document.getElementById('destSuggestions');
+      destList.innerHTML = DEST_DB.map(d => `<option value="${d.code}">${d.country} — ${d.name}</option>`).join('');
+
+      const labelInput = document.getElementById('rLabel');
+      const destInput = document.getElementById('rDest');
+      const chipsBox = document.getElementById('airportAutoChips');
+
+      function updateSuggestions() {
+        const matches = findDestMatches(labelInput.value);
+        if (matches.length === 0) {
+          chipsBox.innerHTML = '';
+          return;
+        }
+        destInput.value = matches[0].code;
+        chipsBox.innerHTML = matches.slice(0, 6).map((m, i) => `
+          <button type="button" data-pick-dest="${m.code}" data-pick-label="${m.country} (${m.city})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${i === 0 ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'}">
+            ${m.code} • ${m.name}
+          </button>
+        `).join('');
+        chipsBox.querySelectorAll('[data-pick-dest]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            destInput.value = btn.dataset.pickDest;
+            labelInput.value = btn.dataset.pickLabel;
+            chipsBox.querySelectorAll('[data-pick-dest]').forEach(b => {
+              const active = b.dataset.pickDest === btn.dataset.pickDest;
+              b.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold transition border ${active ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'}`;
+            });
+          });
+        });
+      }
+
+      labelInput.addEventListener('input', updateSuggestions);
+      labelInput.addEventListener('change', updateSuggestions);
+      destInput.addEventListener('change', () => {
+        const matches = findDestMatches(destInput.value);
+        if (matches.length > 0 && !/^[A-Za-z]{3}$/.test(destInput.value.trim())) {
+          destInput.value = matches[0].code;
+          if (!labelInput.value.trim()) labelInput.value = `${matches[0].country} (${matches[0].city})`;
+        }
+      });
+    }
+
     const DEFAULT_CONFIG = {
       currency: 'TRY',
       hl: 'tr',
@@ -409,8 +564,13 @@
 
     document.getElementById('routeForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const origin = document.getElementById('rOrigin').value.trim().toUpperCase();
-      const destination = document.getElementById('rDest').value.trim().toUpperCase();
+      const origin = resolveIataCode(document.getElementById('rOrigin').value, ORIGIN_DB, 'SAW');
+      const destinationRaw = document.getElementById('rDest').value.trim() || document.getElementById('rLabel').value.trim();
+      const destination = resolveIataCode(destinationRaw, DEST_DB, '');
+      if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination)) {
+        showToast('Geçerli bir ülke/şehir veya 3 harfli havalimanı kodu girin', false);
+        return;
+      }
       const date_start = document.getElementById('rStart').value;
       const date_end = document.getElementById('rEnd').value;
       const trip_days = Math.max(2, parseInt(document.getElementById('rDays').value, 10) || 5);
@@ -419,6 +579,8 @@
       if (date_end < date_start) { showToast('Bitiş tarihi başlangıçtan önce olamaz', false); return; }
       config.routes.push({ id: `${origin.toLowerCase()}-${destination.toLowerCase()}-${Date.now().toString().slice(-3)}`, label, origin, destination, date_start, date_end, trip_days, max_price_try, active: true });
       e.target.reset();
+      document.getElementById('rOrigin').value = 'SAW';
+      document.getElementById('airportAutoChips').innerHTML = '';
       document.getElementById('rStart').value = '2027-01-15';
       document.getElementById('rEnd').value = '2027-03-31';
       document.getElementById('rDays').value = '5';
@@ -447,6 +609,7 @@
       showToast('config.json indirildi');
     });
 
+    initAirportLookup();
     loadRepoData();
   </script>
 </body>
