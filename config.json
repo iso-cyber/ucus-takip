@@ -1,0 +1,42 @@
+{
+  "currency": "TRY",
+  "hl": "tr",
+  "gl": "tr",
+  "send_only_on_deal_or_drop": true,
+  "min_drop_try": 300,
+  "routes": [
+    {
+      "id": "saw-fco",
+      "label": "İtalya (Roma)",
+      "origin": "SAW",
+      "destination": "FCO",
+      "date_start": "2027-01-15",
+      "date_end": "2027-03-15",
+      "trip_days": 5,
+      "max_price_try": 9000,
+      "active": true
+    },
+    {
+      "id": "saw-dus",
+      "label": "Almanya (Düsseldorf)",
+      "origin": "SAW",
+      "destination": "DUS",
+      "date_start": "2027-01-20",
+      "date_end": "2027-03-20",
+      "trip_days": 4,
+      "max_price_try": 7500,
+      "active": true
+    },
+    {
+      "id": "ist-bud",
+      "label": "Macaristan (Budapeşte)",
+      "origin": "IST",
+      "destination": "BUD",
+      "date_start": "2027-02-01",
+      "date_end": "2027-03-31",
+      "trip_days": 4,
+      "max_price_try": 7000,
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UçuşAvcısı — GitHub + Telegram Canlı Fiyat Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f4f7fb; color: #0f172a; }
+    .tab-btn.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 8px rgba(2,132,199,.25); }
+    .tab-btn:not(.active):hover { background: #e2e8f0; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-base tracking-tight">UçuşAvcısı</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">GitHub + Telegram Canlı Panel</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1" aria-label="Menü">
+        <button data-tab="live" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-4 h-4"></i><span>Canlı Fiyatlar</span>
+        </button>
+        <button data-tab="config" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Rota &amp; Config</span>
+        </button>
+        <button data-tab="setup" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 flex items-center gap-1.5">
+          <i data-lucide="terminal" class="w-4 h-4"></i><span>Kurulum</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Status Bar -->
+    <div id="statusBanner" class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-sky-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-600 shrink-0"></i>
+        <span id="statusText">Veriler kontrol ediliyor…</span>
+      </div>
+      <div class="text-[11px] font-medium text-sky-700" id="quotaSummary">Aylık tahmini kullanım: hesaplanıyor</div>
+    </div>
+
+    <!-- TAB 1: LIVE PRICES -->
+    <section id="tab-live" class="space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Aktif Rota</div>
+          <div id="kpiRoutes" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Hedef Altı Fırsat</div>
+          <div id="kpiDeals" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">En Düşük Fiyat</div>
+          <div id="kpiCheapest" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Son Tarama</div>
+          <div id="kpiUpdated" class="text-sm sm:text-base font-bold text-slate-900 mt-1.5">Bekleniyor</div>
+        </div>
+      </div>
+
+      <div id="liveResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900">Fiyat Geçmişi Grafiği</h2>
+          <p class="text-xs text-slate-500">GitHub Actions her çalıştığında `data/history.json` dosyasına eklenen gerçek fiyat kayıtları</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONFIG BUILDER -->
+    <section id="tab-config" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Yeni Rota Ekle</h2>
+            <p class="text-xs text-slate-500">Ekleme yaptıktan sonra güncel `config.json` dosyasını indirip GitHub depona yükle.</p>
+          </div>
+          <form id="routeForm" class="space-y-3">
+            <div>
+              <label for="rLabel" class="block text-xs font-semibold text-slate-700 mb-1">Etiket</label>
+              <input id="rLabel" type="text" placeholder="Örn: İspanya (Barselona)" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="rOrigin" class="block text-xs font-semibold text-slate-700 mb-1">Kalkış (IATA)</label>
+                <input id="rOrigin" type="text" maxlength="3" placeholder="SAW" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label for="rDest" class="block text-xs font-semibold text-slate-700 mb-1">Varış (IATA)</label>
+                <input id="rDest" type="text" maxlength="3" placeholder="BCN" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="rStart" class="block text-xs font-semibold text-slate-700 mb-1">Başlangıç</label>
+                <input id="rStart" type="date" value="2027-01-15" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label for="rEnd" class="block text-xs font-semibold text-slate-700 mb-1">Bitiş</label>
+                <input id="rEnd" type="date" value="2027-03-31" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="rDays" class="block text-xs font-semibold text-slate-700 mb-1">Tatil Gün Sayısı</label>
+                <input id="rDays" type="number" min="2" max="30" value="5" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label for="rMax" class="block text-xs font-semibold text-slate-700 mb-1">Hedef Maks. TL</label>
+                <input id="rMax" type="number" min="500" step="100" value="9000" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition">Listeye Ekle</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Takip Rotaları &amp; Kota Hesabı</h2>
+              <p id="configQuotaDetail" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copyConfigBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Kopyala</span>
+              </button>
+              <button id="downloadConfigBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>config.json İndir</span>
+              </button>
+            </div>
+          </div>
+          <div id="routesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETUP -->
+    <section id="tab-setup" class="hidden">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">5 Adımda Ücretsiz GitHub + Telegram Kurulumu</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">1. Telegram Botu &amp; Chat ID</div>
+            <p>Telegram'da <strong>@BotFather</strong> → <code>/newbot</code> komutuyla bot oluşturup <code>TELEGRAM_BOT_TOKEN</code> al. <strong>@userinfobot</strong>'a mesaj atıp sayısal <code>TELEGRAM_CHAT_ID</code> değerini kopyala.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">2. Ücretsiz SerpApi Anahtarı</div>
+            <p><strong>serpapi.com</strong> üzerinden ücretsiz hesap aç (kredi kartı yok, <strong>aylık 250 ücretsiz arama</strong>) ve API anahtarını kopyala.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">3. GitHub Public Depo &amp; Secrets</div>
+            <p>Proje dosyalarını yeni bir <strong>Public</strong> depoya yükle. <strong>Settings → Secrets and variables → Actions</strong> altına <code>SERPAPI_KEY</code>, <code>TELEGRAM_BOT_TOKEN</code> ve <code>TELEGRAM_CHAT_ID</code> ekle.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">4. Pages &amp; İlk Çalıştırma</div>
+            <p><strong>Settings → Pages</strong>'ten <code>main / (root)</code> seç. <strong>Actions</strong> sekmesinden <em>Run workflow</em> ile ilk canlı taramayı başlat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      currency: 'TRY',
+      hl: 'tr',
+      gl: 'tr',
+      send_only_on_deal_or_drop: true,
+      min_drop_try: 300,
+      routes: [
+        { id: 'saw-fco', label: 'İtalya (Roma)', origin: 'SAW', destination: 'FCO', date_start: '2027-01-15', date_end: '2027-03-15', trip_days: 5, max_price_try: 9000, active: true },
+        { id: 'saw-dus', label: 'Almanya (Düsseldorf)', origin: 'SAW', destination: 'DUS', date_start: '2027-01-20', date_end: '2027-03-20', trip_days: 4, max_price_try: 7500, active: true },
+        { id: 'ist-bud', label: 'Macaristan (Budapeşte)', origin: 'IST', destination: 'BUD', date_start: '2027-02-01', date_end: '2027-03-31', trip_days: 4, max_price_try: 7000, active: true }
+      ]
+    };
+
+    let config = structuredClone(DEFAULT_CONFIG);
+    let resultsData = { updated_at: null, status: 'waiting_first_run', results: [] };
+    let historyData = { last_prices: {}, snapshots: [] };
+    let chartInstance = null;
+
+    function formatTRY(n) {
+      return new Intl.NumberFormat('tr-TR').format(Math.round(n)) + ' TL';
+    }
+
+    function showToast(msg, ok = true) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-lg ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle('active', active);
+        b.classList.toggle('text-slate-600', !active);
+      });
+      ['live', 'config', 'setup'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      if (name === 'live') renderHistoryChart();
+    }
+
+    async function loadRepoData() {
+      try {
+        const [cfgRes, resRes, hisRes] = await Promise.allSettled([
+          fetch('./config.json', { cache: 'no-store' }),
+          fetch('./data/results.json', { cache: 'no-store' }),
+          fetch('./data/history.json', { cache: 'no-store' })
+        ]);
+        if (cfgRes.status === 'fulfilled' && cfgRes.value.ok) config = await cfgRes.value.json();
+        if (resRes.status === 'fulfilled' && resRes.value.ok) resultsData = await resRes.value.json();
+        if (hisRes.status === 'fulfilled' && hisRes.value.ok) historyData = await hisRes.value.json();
+      } catch (e) {
+        // Standalone preview fallback
+      }
+      renderAll();
+    }
+
+    function renderKPIsAndStatus() {
+      const activeRoutes = (config.routes || []).filter(r => r.active !== false);
+      const list = resultsData.results || [];
+      const dealsCount = list.filter(x => x.is_below_target).length;
+      const cheapest = list.length > 0 ? formatTRY(Math.min(...list.map(x => x.price))) : '—';
+      const monthlyCalls = activeRoutes.length * 2 * 30;
+
+      document.getElementById('kpiRoutes').textContent = activeRoutes.length;
+      document.getElementById('kpiDeals').textContent = dealsCount;
+      document.getElementById('kpiCheapest').textContent = cheapest;
+      document.getElementById('kpiUpdated').textContent = resultsData.updated_at
+        ? new Date(resultsData.updated_at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })
+        : 'İlk çalıştırma bekleniyor';
+
+      const quotaEl = document.getElementById('quotaSummary');
+      quotaEl.textContent = `Günde 2 taramada ~${monthlyCalls} / 250 ücretsiz SerpApi araması`;
+      document.getElementById('configQuotaDetail').textContent = `${activeRoutes.length} aktif rota × günde 2 kontrol × 30 gün ≈ ${monthlyCalls} arama/ay ${monthlyCalls > 250 ? '(ücretsiz kotayı aşar; günde 1 kontrol önerilir)' : '(ücretsiz 250 kotasının içinde)'}`;
+
+      const statusText = document.getElementById('statusText');
+      if (list.length > 0) {
+        statusText.textContent = `Canlı fiyatlar yüklendi — ${list.length} rota güncel olarak listeleniyor.`;
+      } else {
+        statusText.textContent = 'Henüz canlı tarama verisi yok. GitHub Actions çalıştırıldığında gerçek fiyatlar ve Telegram uyarıları otomatik devreye girer.';
+      }
+    }
+
+    function renderLiveGrid() {
+      const grid = document.getElementById('liveResultsGrid');
+      const list = resultsData.results || [];
+
+      if (list.length === 0) {
+        grid.innerHTML = (config.routes || []).filter(r => r.active !== false).map(r => `
+          <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-900">${r.label}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Bekleniyor</span>
+              </div>
+              <div class="text-xs font-bold text-sky-700">${r.origin} ⇄ ${r.destination}</div>
+              <div class="text-xs text-slate-500">${r.date_start} – ${r.date_end} • ${r.trip_days} gün</div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Hedef: <strong class="text-slate-800">${formatTRY(r.max_price_try)}</strong></span>
+              <span class="text-slate-400">Actions bekleniyor</span>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      grid.innerHTML = list.map(item => `
+        <div class="rounded-2xl border ${item.is_below_target ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-3 shadow-sm">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-900">${item.label}</div>
+                <div class="text-xs font-semibold text-sky-700">${item.origin} ⇄ ${item.destination}</div>
+              </div>
+              ${item.is_below_target ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Hedef Altı!</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Takipte</span>'}
+            </div>
+            <div class="text-xs text-slate-600">${item.outbound_date} → ${item.return_date} (${item.trip_days} gün)</div>
+            <div class="text-xs text-slate-500">${item.airlines} • ${item.stops === 0 ? 'Direkt' : item.stops + ' aktarmalı'}</div>
+          </div>
+          <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-lg font-bold text-slate-900">${formatTRY(item.price)}</div>
+              <div class="text-[10px] text-slate-500">Hedef: ${formatTRY(item.max_price_try)} ${item.price_drop > 0 ? `• <span class="text-emerald-700 font-semibold">-${formatTRY(item.price_drop)}</span>` : ''}</div>
+            </div>
+            <a href="${item.google_flights_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition flex items-center gap-1">
+              <span>Bilet Al</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderHistoryChart() {
+      const ctx = document.getElementById('historyChart');
+      if (!ctx) return;
+      if (chartInstance) chartInstance.destroy();
+
+      const snaps = historyData.snapshots || [];
+      const labels = snaps.length > 0
+        ? snaps.map(s => new Date(s.at).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }))
+        : ['Henüz veri yok'];
+
+      const colors = ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+      const datasets = snaps.length > 0
+        ? (config.routes || []).map((r, i) => ({
+            label: r.label,
+            data: snaps.map(s => (s.prices && s.prices[r.id]) || null),
+            borderColor: colors[i % colors.length],
+            backgroundColor: colors[i % colors.length] + '22',
+            tension: 0.3,
+            spanGaps: true
+          }))
+        : [{ label: 'İlk GitHub Actions taraması bekleniyor', data: [0], borderColor: '#cbd5e1' }];
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: snaps.length === 0, ticks: { callback: v => new Intl.NumberFormat('tr-TR').format(v) + ' ₺', font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderRoutesList() {
+      const container = document.getElementById('routesList');
+      const routes = config.routes || [];
+      if (routes.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center bg-slate-50 rounded-xl border border-dashed">Rota yok. Soldaki formdan ekleyin.</div>';
+        return;
+      }
+      container.innerHTML = routes.map(r => `
+        <div class="rounded-xl border ${r.active !== false ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-70'} p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="text-sm font-bold text-slate-900">${r.label} <span class="text-sky-700 text-xs font-semibold">(${r.origin} ⇄ ${r.destination})</span></div>
+            <div class="text-xs text-slate-500">${r.date_start} – ${r.date_end} • ${r.trip_days} gün • Hedef: <strong>${formatTRY(r.max_price_try)}</strong></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-toggle-route="${r.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${r.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${r.active !== false ? 'Aktif' : 'Pasif'}</button>
+            <button data-del-route="${r.id}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" aria-label="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-toggle-route]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = config.routes.find(x => x.id === b.dataset.toggleRoute);
+          if (item) { item.active = item.active === false; renderAll(); }
+        });
+      });
+      container.querySelectorAll('[data-del-route]').forEach(b => {
+        b.addEventListener('click', () => {
+          config.routes = config.routes.filter(x => x.id !== b.dataset.delRoute);
+          renderAll();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderKPIsAndStatus();
+      renderLiveGrid();
+      renderRoutesList();
+      renderHistoryChart();
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    document.getElementById('routeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const origin = document.getElementById('rOrigin').value.trim().toUpperCase();
+      const destination = document.getElementById('rDest').value.trim().toUpperCase();
+      const date_start = document.getElementById('rStart').value;
+      const date_end = document.getElementById('rEnd').value;
+      const trip_days = Math.max(2, parseInt(document.getElementById('rDays').value, 10) || 5);
+      const max_price_try = Math.max(500, parseInt(document.getElementById('rMax').value, 10) || 9000);
+      const label = document.getElementById('rLabel').value.trim();
+      if (date_end < date_start) { showToast('Bitiş tarihi başlangıçtan önce olamaz', false); return; }
+      config.routes.push({ id: `${origin.toLowerCase()}-${destination.toLowerCase()}-${Date.now().toString().slice(-3)}`, label, origin, destination, date_start, date_end, trip_days, max_price_try, active: true });
+      e.target.reset();
+      document.getElementById('rStart').value = '2027-01-15';
+      document.getElementById('rEnd').value = '2027-03-31';
+      document.getElementById('rDays').value = '5';
+      document.getElementById('rMax').value = '9000';
+      renderAll();
+      showToast('Rota eklendi! Şimdi config.json dosyasını indirebilirsin.');
+    });
+
+    document.getElementById('copyConfigBtn').addEventListener('click', () => {
+      const text = JSON.stringify(config, null, 2);
+      const fallback = () => {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('config.json kopyalandı'); } catch { showToast('Kopyalanamadı', false); }
+        ta.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('config.json kopyalandı')).catch(fallback);
+      else fallback();
+    });
+
+    document.getElementById('downloadConfigBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'config.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('config.json indirildi');
+    });
+
+    loadRepoData();
+  </script>
+</body>
+</html>
