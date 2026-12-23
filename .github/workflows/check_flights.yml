@@ -1,0 +1,44 @@
+name: Uçak Bileti Takip ve Telegram Bildirimi
+
+on:
+  schedule:
+    # Her gün Türkiye saatiyle 09:00 (UTC 06:00) ve 21:00 (UTC 18:00)
+    - cron: '0 6,18 * * *'
+  workflow_dispatch: # GitHub arayüzünden tek tıkla manuel çalıştırma
+
+permissions:
+  contents: write
+
+jobs:
+  check-flights:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bağımlılıkları yükle
+        run: pip install -r scripts/requirements.txt
+
+      - name: Canlı uçuşları tara ve Telegram'a bildir
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/check_flights.py
+
+      - name: Sonuçları panel için kaydet (data/*.json)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/results.json data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: güncel uçuş fiyatları [skip ci]"
+            git push
+          else
+            echo "Değişiklik yok."
+          fi
