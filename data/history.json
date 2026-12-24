@@ -1,8 +1,8 @@
 {
   "last_prices": {
-    "saw-fco": 8102,
-    "saw-dus": 10266,
-    "ist-bud": 4966
+    "saw-fco": 8111,
+    "saw-dus": 9935,
+    "ist-bud": 4977
   },
   "snapshots": [
     {
@@ -35,6 +35,14 @@
         "saw-fco": 8102,
         "saw-dus": 10266,
         "ist-bud": 4966
+      }
+    },
+    {
+      "at": "2026-12-24T18:27:12+00:00",
+      "prices": {
+        "saw-fco": 8111,
+        "saw-dus": 9935,
+        "ist-bud": 4977
       }
     }
   ]
