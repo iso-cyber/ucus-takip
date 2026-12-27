@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T18:22:47+00:00",
+  "updated_at": "2026-12-27T06:31:06+00:00",
   "currency": "TRY",
   "status": "ok",
   "results": [
@@ -11,17 +11,17 @@
       "trip_days": 4,
       "max_price_try": 7000,
       "is_below_target": true,
-      "prev_price": 4424,
-      "price_drop": 0,
-      "checked_at": "2026-12-26T18:22:47+00:00",
-      "price": 4756,
+      "prev_price": 4756,
+      "price_drop": 332,
+      "checked_at": "2026-12-27T06:31:06+00:00",
+      "price": 4424,
       "currency": "TRY",
       "airlines": "Wizz Air",
       "stops": 0,
       "duration_min": 125,
-      "outbound_date": "2027-03-02",
-      "return_date": "2027-03-05",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAzLTAyagcIARIDSVNUcgcIARIDQlVEGh4SCjIwMjctMDMtMDVqBwgBEgNCVURyBwgBEgNJU1RAAUgBcAGYAQE&tfu=EgIIAQ"
+      "outbound_date": "2027-03-03",
+      "return_date": "2027-03-06",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAzLTAzagcIARIDSVNUcgcIARIDQlVEGh4SCjIwMjctMDMtMDZqBwgBEgNCVURyBwgBEgNJU1RAAUgBcAGYAQE&tfu=EgIIAQ"
     },
     {
       "id": "saw-dus",
@@ -32,16 +32,16 @@
       "max_price_try": 7500,
       "is_below_target": true,
       "prev_price": 6744,
-      "price_drop": 0,
-      "checked_at": "2026-12-26T18:22:47+00:00",
-      "price": 6744,
+      "price_drop": 75,
+      "checked_at": "2026-12-27T06:31:06+00:00",
+      "price": 6669,
       "currency": "TRY",
       "airlines": "AJet",
       "stops": 0,
       "duration_min": 210,
-      "outbound_date": "2027-01-20",
-      "return_date": "2027-01-23",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAxLTIwagcIARIDU0FXcgcIARIDRFVTGh4SCjIwMjctMDEtMjNqBwgBEgNEVVNyBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
+      "outbound_date": "2027-01-26",
+      "return_date": "2027-01-29",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAxLTI2agcIARIDU0FXcgcIARIDRFVTGh4SCjIwMjctMDEtMjlqBwgBEgNEVVNyBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
     },
     {
       "id": "saw-fco",
@@ -53,15 +53,15 @@
       "is_below_target": true,
       "prev_price": 8071,
       "price_drop": 0,
-      "checked_at": "2026-12-26T18:22:47+00:00",
-      "price": 8071,
+      "checked_at": "2026-12-27T06:31:06+00:00",
+      "price": 8952,
       "currency": "TRY",
       "airlines": "AJet",
       "stops": 0,
       "duration_min": 170,
-      "outbound_date": "2027-02-16",
-      "return_date": "2027-02-20",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAyLTE2agcIARIDU0FXcgcIARIDRkNPGh4SCjIwMjctMDItMjBqBwgBEgNGQ09yBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
+      "outbound_date": "2027-02-17",
+      "return_date": "2027-02-21",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAyLTE3agcIARIDU0FXcgcIARIDRkNPGh4SCjIwMjctMDItMjFqBwgBEgNGQ09yBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
     }
   ]
 }
