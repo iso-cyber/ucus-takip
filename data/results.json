@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T18:32:23+00:00",
+  "updated_at": "2026-12-29T06:59:39+00:00",
   "currency": "TRY",
   "status": "ok",
   "results": [
@@ -11,17 +11,17 @@
       "trip_days": 4,
       "max_price_try": 7500,
       "is_below_target": false,
-      "prev_price": 7185,
+      "prev_price": 7990,
       "price_drop": 0,
-      "checked_at": "2026-12-28T18:32:23+00:00",
-      "price": 7990,
+      "checked_at": "2026-12-29T06:59:39+00:00",
+      "price": 8016,
       "currency": "TRY",
       "airlines": "AJet",
       "stops": 0,
       "duration_min": 210,
-      "outbound_date": "2027-01-27",
-      "return_date": "2027-01-30",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAxLTI3agcIARIDU0FXcgcIARIDRFVTGh4SCjIwMjctMDEtMzBqBwgBEgNEVVNyBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
+      "outbound_date": "2027-02-02",
+      "return_date": "2027-02-05",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDU0FXcgcIARIDRFVTGh4SCjIwMjctMDItMDVqBwgBEgNEVVNyBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
     },
     {
       "id": "saw-fco",
@@ -31,17 +31,17 @@
       "trip_days": 5,
       "max_price_try": 9000,
       "is_below_target": true,
-      "prev_price": 8952,
-      "price_drop": 881,
-      "checked_at": "2026-12-28T18:32:23+00:00",
-      "price": 8071,
+      "prev_price": 8071,
+      "price_drop": 0,
+      "checked_at": "2026-12-29T06:59:39+00:00",
+      "price": 8969,
       "currency": "TRY",
       "airlines": "AJet",
       "stops": 0,
       "duration_min": 170,
-      "outbound_date": "2027-02-23",
-      "return_date": "2027-02-27",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAyLTIzagcIARIDU0FXcgcIARIDRkNPGh4SCjIwMjctMDItMjdqBwgBEgNGQ09yBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
+      "outbound_date": "2027-02-24",
+      "return_date": "2027-02-28",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAyLTI0agcIARIDU0FXcgcIARIDRkNPGh4SCjIwMjctMDItMjhqBwgBEgNGQ09yBwgBEgNTQVdAAUgBcAGYAQE&tfu=EgIIAQ"
     },
     {
       "id": "ist-bud",
@@ -51,17 +51,17 @@
       "trip_days": 4,
       "max_price_try": 7000,
       "is_below_target": false,
-      "prev_price": 4424,
+      "prev_price": 8584,
       "price_drop": 0,
-      "checked_at": "2026-12-28T18:32:23+00:00",
-      "price": 8584,
+      "checked_at": "2026-12-29T06:59:39+00:00",
+      "price": 10444,
       "currency": "TRY",
       "airlines": "TAROM",
       "stops": 1,
-      "duration_min": 1385,
-      "outbound_date": "2027-03-09",
-      "return_date": "2027-03-12",
-      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAzLTA5agcIARIDSVNUcgcIARIDQlVEGh4SCjIwMjctMDMtMTJqBwgBEgNCVURyBwgBEgNJU1RAAUgBcAGYAQE&tfu=EgIIAQ"
+      "duration_min": 1550,
+      "outbound_date": "2027-03-10",
+      "return_date": "2027-03-13",
+      "google_flights_url": "https://www.google.com/travel/flights?hl=tr&gl=tr&curr=TRY&tfs=CBwQAhoeEgoyMDI3LTAzLTEwagcIARIDSVNUcgcIARIDQlVEGh4SCjIwMjctMDMtMTNqBwgBEgNCVURyBwgBEgNJU1RAAUgBcAGYAQE&tfu=EgIIAQ"
     }
   ]
 }
